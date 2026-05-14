@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarBoard — Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-star">✦</span>
+      <span class="brand-name">StarBoard</span>
+    </div>
+
+    <div class="sidebar-section-label">Main</div>
+    <a class="sidebar-item active" onclick="showToast('Home')">
+      <span class="icon">⌂</span> Home
+    </a>
+    <a class="sidebar-item" onclick="openBoard(boards[0]?.id)">
+      <span class="icon">▦</span> My Board
+      <span class="sidebar-badge hot">3</span>
+    </a>
+    <a class="sidebar-item" onclick="showToast('Inbox')">
+      <span class="icon">✉</span> Inbox
+      <span class="sidebar-badge">5</span>
+    </a>
+
+    <div class="sidebar-section-label">Boards</div>
+    <a class="sidebar-item" onclick="showToast('Front End board')">
+      <span class="icon" style="color:#9de0a4">●</span> Front End
+    </a>
+    <a class="sidebar-item" onclick="showToast('API board')">
+      <span class="icon" style="color:#8bb8ff">●</span> API & Token
+    </a>
+    <a class="sidebar-item" onclick="showToast('Back End board')">
+      <span class="icon" style="color:var(--gold)">●</span> Back End & DB
+    </a>
+    <a class="sidebar-item" onclick="openNewBoardModal()">
+      <span class="icon">+</span> Add board
+    </a>
+
+    <div class="sidebar-section-label">Tools</div>
+    <a class="sidebar-item" onclick="showToast('Calendar')">
+      <span class="icon">◻</span> Calendar
+    </a>
+    <a class="sidebar-item" onclick="showToast('Analytics')">
+      <span class="icon">⌇</span> Analytics
+    </a>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">Astronomer</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="greeting-sub" id="greeting-sub">Good evening</div>
+        <h1 class="greeting-title">Welcome back, <em>Astronomer</em></h1>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-clock" id="clock">00:00:00</div>
+        <button class="btn-top ghost" onclick="triggerShootingStar()">✦ Star</button>
+        <button class="btn-top solid" onclick="openNewBoardModal()">+ New board</button>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="search" placeholder="Search boards, cards, and more…" oninput="handleSearch(this.value)">
+      <span class="search-kbd">⌘K</span>
+    </div>
+
+    <!-- STATS ROW -->
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card featured">
+        <div class="stat-header">
+          <div class="stat-icon">✦</div>
+          <span class="stat-trend up">+2</span>
+        </div>
+        <div class="stat-value" id="stat-boards">3</div>
+        <div class="stat-label">Active boards</div>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:60%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon">▦</div>
+          <span class="stat-trend up">+5</span>
+        </div>
+        <div class="stat-value" id="stat-cards">12</div>
+        <div class="stat-label">Total cards</div>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:48%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon">☑</div>
+          <span class="stat-trend up">+3</span>
+        </div>
+        <div class="stat-value" id="stat-done">7</div>
+        <div class="stat-label">Tasks done</div>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:58%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon">◷</div>
+          <span class="stat-trend down">2</span>
+        </div>
+        <div class="stat-value" id="stat-due">2</div>
+        <div class="stat-label">Due soon</div>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:25%"></div></div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+      <div class="left-col">
+
+        <!-- BOARDS -->
+        <div class="section-header">
+          <div class="section-title">Your Boards</div>
+          <button class="section-action" onclick="openNewBoardModal()">+ New</button>
+        </div>
+        <div class="boards-grid" id="boards-grid">
+          <!-- injected by JS -->
+        </div>
+
+        <!-- ACTIVITY -->
+        <div class="section-header" style="margin-top:4px">
+          <div class="section-title">Recent Activity</div>
+          <button class="section-action" onclick="showToast('All activity')">View all</button>
+        </div>
+        <div class="activity-list" id="activity-list">
+          <!-- injected -->
+        </div>
+
+      </div><!-- /left-col -->
+
+      <div class="right-col">
+
+        <!-- MINI CALENDAR -->
+        <div class="widget">
+          <div class="cal-header">
+            <div class="cal-month" id="cal-month">May 2026</div>
+            <div class="cal-nav">
+              <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+              <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <!-- UPCOMING -->
+        <div class="widget">
+          <div class="section-header" style="margin-bottom:14px">
+            <div class="section-title">Upcoming</div>
+          </div>
+          <div class="upcoming-list" id="upcoming-list"></div>
+        </div>
+
+        <!-- QUICK TASKS -->
+        <div class="widget">
+          <div class="section-header" style="margin-bottom:14px">
+            <div class="section-title">Quick Tasks</div>
+          </div>
+          <div id="quick-tasks"></div>
+        </div>
+
+      </div>
+    </div><!-- /main-grid -->
+
+  </main>
+</div><!-- /app -->
+
+<!-- ADD BOARD MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">New board ✦</div>
+    <label class="modal-label">Board name</label>
+    <input class="modal-input" id="new-board-name" placeholder="e.g. Design System…" maxlength="48">
+    <label class="modal-label">Color</label>
+    <div class="color-picker" id="color-picker"></div>
+    <label class="modal-label">Description</label>
+    <input class="modal-input" id="new-board-desc" placeholder="Optional description…">
+    <div class="modal-footer">
+      <button class="btn-modal ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn-modal solid" onclick="confirmNewBoard()">Create board</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const BOARD_COLORS = [
+  '#9de0a4','#8bb8ff','#e8d5a3','#ff8b8b','#c4a8ff','#80d8e0','#f4b16b','#ffffff'
+];
+let selectedColor = BOARD_COLORS[0];
+
+const DEFAULT_BOARDS = [
+  { id:1, name:'Front End',    color:'#9de0a4', lists:3, cards:5, done:3, starred:true,  desc:'UI components & routing' },
+  { id:2, name:'API & Token',  color:'#8bb8ff', lists:2, cards:4, done:2, starred:false, desc:'Authentication & endpoints' },
+  { id:3, name:'Back End & DB',color:'#e8d5a3', lists:3, cards:3, done:2, starred:true,  desc:'Schema, ORM, migrations' },
+];
+
+function loadData() {
+  const saved = localStorage.getItem('starboard-dash');
+  return saved ? JSON.parse(saved) : DEFAULT_BOARDS;
+}
+
+function saveData() {
+  localStorage.setItem('starboard-dash', JSON.stringify(boards));
+}
+
+let boards = loadData();
+
+const activities = [
+  { avatar:'A', text:'Added card <strong>"JWT authentication flow"</strong> to <span class="board-ref">API & Token</span>', time:'2 min ago', gold:true },
+  { avatar:'A', text:'Completed checklist item <strong>"Configure Tailwind"</strong> in <span class="board-ref">Front End</span>', time:'18 min ago', gold:false },
+  { avatar:'A', text:'Created board <span class="board-ref">Back End & DB</span>', time:'1 hr ago', gold:true },
+  { avatar:'A', text:'Moved card <strong>"Schema design"</strong> to In Progress', time:'2 hr ago', gold:false },
+  { avatar:'A', text:'Added cover image to <strong>"Design board & list components"</strong>', time:'Yesterday', gold:false },
+];
+
+const upcoming = [
+  { day:12, month:'May', title:'API endpoints review', board:'API & Token', color:'#8bb8ff' },
+  { day:15, month:'May', title:'Front end demo', board:'Front End', color:'#9de0a4' },
+  { day:20, month:'May', title:'DB migration', board:'Back End & DB', color:'#e8d5a3' },
+];
+
+let quickTasks = [
+  { id:1, text:'Review PR #42 — router config', board:'Front End', done:false },
+  { id:2, text:'Set up .env variables', board:'API & Token', done:true },
+  { id:3, text:'Write Prisma seed script', board:'Back End & DB', done:false },
+  { id:4, text:'Finalize color tokens', board:'Front End', done:false },
+];
+
+let calState = { year: 2026, month: 4 }; // month 0-indexed; 4 = May
+const eventDays = [5, 9, 12, 15, 20, 28];
+
+// ─── RENDER BOARDS ─────────────────────────────────────────────────────────
+function renderBoards() {
+  const grid = document.getElementById('boards-grid');
+  grid.innerHTML = '';
+  boards.forEach((b, i) => {
+    const pct = b.cards ? Math.round((b.done/b.cards)*100) : 0;
+    const div = document.createElement('div');
+    div.className = 'board-card';
+    div.style.animationDelay = (i*0.07+0.1)+'s';
+    div.innerHTML = `
+      <div class="board-card-top">
+        <div class="board-dot" style="color:${b.color};background:${b.color}"></div>
+        <div class="board-name">${escHtml(b.name)}</div>
+        <button class="board-star-btn ${b.starred?'starred':''}" onclick="toggleStar(${b.id},event)" title="Star">✦</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);font-family:'DM Sans',sans-serif;line-height:1.4;min-height:18px">${escHtml(b.desc||'')}</div>
+      <div>
+        <div class="board-progress" style="margin-bottom:6px"><div class="board-progress-fill" style="width:${pct}%"></div></div>
+        <div class="board-meta">
+          <span class="board-meta-item">
+            <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><rect x="0.5" y="0.5" width="10" height="10" rx="2" stroke="currentColor" stroke-opacity=".5" stroke-width="1"/><path d="M3 5.5h5M3 7.5h3" stroke="currentColor" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/></svg>
+            ${b.lists} lists
+          </span>
+          <span class="board-meta-item">
+            <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><rect x="0.5" y="0.5" width="10" height="10" rx="2" stroke="currentColor" stroke-opacity=".5" stroke-width="1"/></svg>
+            ${b.done}/${b.cards} done
+          </span>
+        </div>
+      </div>
+    `;
+    div.onclick = (e) => { if(!e.target.closest('.board-star-btn')) openBoard(b.id); };
+    grid.appendChild(div);
+  });
+
+  // Add new button
+  const add = document.createElement('div');
+  add.className = 'board-card add-new';
+  add.innerHTML = `<div class="add-new-icon">+</div><div class="add-new-label">New board</div>`;
+  add.onclick = openNewBoardModal;
+  grid.appendChild(add);
+}
+
+function toggleStar(id, e) {
+  e.stopPropagation();
+  const b = boards.find(b=>b.id===id);
+  if(b) { b.starred = !b.starred; renderBoards(); showToast(b.starred ? '✦ Starred' : 'Unstarred'); }
+  sparkleAt(e);
+}
+
+// ─── RENDER ACTIVITY ────────────────────────────────────────────────────────
+function renderActivity() {
+  const list = document.getElementById('activity-list');
+  list.innerHTML = '';
+  activities.forEach((a,i) => {
+    const div = document.createElement('div');
+    div.className = 'activity-item';
+    div.style.animationDelay = (i*0.06+0.2)+'s';
+    div.innerHTML = `
+      <div class="activity-dot ${a.gold?'gold':''}"></div>
+      <div class="activity-avatar">${a.avatar}</div>
+      <div class="activity-body">
+        <div class="activity-text">${a.text}</div>
+        <div class="activity-time">${a.time}</div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ─── RENDER UPCOMING ────────────────────────────────────────────────────────
+function renderUpcoming() {
+  const list = document.getElementById('upcoming-list');
+  list.innerHTML = '';
+  upcoming.forEach(u => {
+    const div = document.createElement('div');
+    div.className = 'upcoming-item';
+    div.innerHTML = `
+      <div class="upcoming-date-block">
+        <div class="upcoming-day">${u.day}</div>
+        <div class="upcoming-month">${u.month}</div>
+      </div>
+      <div class="upcoming-info">
+        <div class="upcoming-title">${escHtml(u.title)}</div>
+        <div class="upcoming-board">${escHtml(u.board)}</div>
+      </div>
+      <div class="upcoming-dot" style="background:${u.color};box-shadow:0 0 8px ${u.color}"></div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ─── RENDER QUICK TASKS ─────────────────────────────────────────────────────
+function renderQuickTasks() {
+  const container = document.getElementById('quick-tasks');
+  container.innerHTML = '';
+  quickTasks.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'quick-task' + (t.done ? ' done' : '');
+    div.innerHTML = `
+      <input type="checkbox" class="quick-check" ${t.done?'checked':''} onchange="toggleQuickTask(${t.id},this)">
+      <span class="quick-task-label" onclick="document.querySelector('#qt-${t.id}').click()">${escHtml(t.text)}</span>
+      <span class="quick-task-board">${escHtml(t.board)}</span>
+    `;
+    div.querySelector('.quick-check').id = `qt-${t.id}`;
+    container.appendChild(div);
+  });
+}
+
+function toggleQuickTask(id, cb) {
+  const t = quickTasks.find(t=>t.id===id);
+  if(t) { t.done = cb.checked; renderQuickTasks(); updateStats(); }
+}
+
+// ─── STATS ───────────────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-boards').textContent = boards.length;
+  const totalCards = boards.reduce((s,b)=>s+b.cards,0);
+  const totalDone  = boards.reduce((s,b)=>s+b.done,0);
+  document.getElementById('stat-cards').textContent = totalCards;
+  document.getElementById('stat-done').textContent  = totalDone + quickTasks.filter(t=>t.done).length;
+}
+
+// ─── CALENDAR ────────────────────────────────────────────────────────────────
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+let selectedDay = null;
+
+function renderCalendar() {
+  const { year, month } = calState;
+  document.getElementById('cal-month').textContent = `${MONTH_NAMES[month]} ${year}`;
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  // Days of week header
+  DOW.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-dow'; el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const daysInPrev  = new Date(year, month, 0).getDate();
+  const today = new Date();
+
+  for (let i = 0; i < firstDay; i++) {
+    const d = daysInPrev - firstDay + 1 + i;
+    const el = document.createElement('div');
+    el.className = 'cal-day other-month'; el.textContent = d;
+    grid.appendChild(el);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    if (d === today.getDate() && month === today.getMonth() && year === today.getFullYear())
+      el.classList.add('today');
+    if (eventDays.includes(d)) el.classList.add('has-event');
+    if (selectedDay === d) el.classList.add('selected');
+    el.textContent = d;
+    el.onclick = () => { selectedDay = d; renderCalendar(); showToast(`May ${d} selected`); };
+    grid.appendChild(el);
+  }
+
+  const remaining = 42 - firstDay - daysInMonth;
+  for (let d = 1; d <= remaining; d++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day other-month'; el.textContent = d;
+    grid.appendChild(el);
+  }
+}
+
+function changeMonth(dir) {
+  calState.month += dir;
+  if (calState.month < 0)  { calState.month = 11; calState.year--; }
+  if (calState.month > 11) { calState.month = 0;  calState.year++; }
+  renderCalendar();
+}
+
+// ─── CLOCK & GREETING ────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+
+  const hour = now.getHours();
+  let greet = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : hour < 21 ? 'Good evening' : 'Good night';
+  document.getElementById('greeting-sub').textContent = greet;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── SEARCH ─────────────────────────────────────────────────────────────────
+function handleSearch(val) {
+  const q = val.toLowerCase();
+  document.querySelectorAll('.board-card:not(.add-new)').forEach(el => {
+    const name = el.querySelector('.board-name')?.textContent.toLowerCase() || '';
+    el.style.opacity = (!q || name.includes(q)) ? '1' : '0.25';
+  });
+  if (!val) showToast('');
+}
+
+// ─── ADD BOARD MODAL ────────────────────────────────────────────────────────
+function openNewBoardModal() {
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('new-board-name').focus(), 100);
+  buildColorPicker();
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function handleOverlayClick(e) {
+  if (e.target.id === 'modal-overlay') closeModal();
+}
+
+function buildColorPicker() {
+  const picker = document.getElementById('color-picker');
+  picker.innerHTML = '';
+  BOARD_COLORS.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'color-dot-opt' + (c === selectedColor ? ' selected' : '');
+    d.style.background = c;
+    d.style.boxShadow = `0 0 10px ${c}55`;
+    d.onclick = () => {
+      selectedColor = c;
+      picker.querySelectorAll('.color-dot-opt').forEach(x => x.classList.remove('selected'));
+      d.classList.add('selected');
+    };
+    picker.appendChild(d);
+  });
+}
+
+function confirmNewBoard() {
+  const name = document.getElementById('new-board-name').value.trim();
+  if (!name) { document.getElementById('new-board-name').focus(); return; }
+  const desc = document.getElementById('new-board-desc').value.trim();
+  boards.push({ id: Date.now(), name, color: selectedColor, lists: 0, cards: 0, done: 0, starred: false, desc });
+  closeModal();
+  document.getElementById('new-board-name').value = '';
+  document.getElementById('new-board-desc').value = '';
+  renderBoards();
+  updateStats();
+  saveData(); // ← ADD THIS
+  showToast('Board created ✦');
+  sparkleAt({ clientX: window.innerWidth/2, clientY: window.innerHeight/2 });
+}
+
+document.getElementById('new-board-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') confirmNewBoard();
+  if (e.key === 'Escape') closeModal();
+});
+
+function openBoard(boardId) {
+  window.location.href = `trello-star.html?board=${boardId}`;
+}
+
+// ─── STAR CANVAS ─────────────────────────────────────────────────────────────
+const canvas = document.getElementById('starCanvas');
+const ctx = canvas.getContext('2d');
+let stars = [], W, H;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  initStars();
+}
+
+function initStars() {
+  stars = [];
+  const n = Math.floor(W*H/5500);
+  for (let i = 0; i < n; i++) {
+    stars.push({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.1+0.2,
+      alpha: Math.random()*0.6+0.1,
+      speed: Math.random()*0.007+0.002,
+      phase: Math.random()*Math.PI*2,
+      cross: Math.random() < 0.1,
+    });
+  }
+}
+
+function drawCross(ctx, x, y, r, a) {
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.strokeStyle = `rgba(232,213,163,${a})`;
+  ctx.lineWidth = 0.6;
+  const arm = r*2.8;
+  ctx.beginPath(); ctx.moveTo(x-arm,y); ctx.lineTo(x+arm,y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,y-arm); ctx.lineTo(x,y+arm); ctx.stroke();
+  ctx.lineWidth = 0.3;
+  const d = arm*0.45;
+  ctx.beginPath(); ctx.moveTo(x-d,y-d); ctx.lineTo(x+d,y+d); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x+d,y-d); ctx.lineTo(x-d,y+d); ctx.stroke();
+  ctx.restore();
+}
+
+function animStars(t) {
+  ctx.clearRect(0,0,W,H);
+  stars.forEach(s => {
+    const a = s.alpha*(0.45 + 0.55*Math.sin(t*s.speed*60+s.phase));
+    if (s.cross) drawCross(ctx,s.x,s.y,s.r,a);
+    else {
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(240,239,233,${a})`; ctx.fill();
+    }
+  });
+  requestAnimationFrame(animStars);
+}
+
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(animStars);
+
+// ─── SHOOTING STAR ────────────────────────────────────────────────────────────
+function triggerShootingStar() {
+  const el = document.createElement('div');
+  el.className = 'shooting-star';
+  el.style.top  = (Math.random()*55+5)+'vh';
+  el.style.left = (Math.random()*40+5)+'vw';
+  el.style.transform = `rotate(${Math.random()*15-7}deg)`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1600);
+}
+setInterval(() => { if(Math.random()<0.35) triggerShootingStar(); }, 6000);
+
+// ─── SPARKLE ─────────────────────────────────────────────────────────────────
+function sparkleAt(e) {
+  for (let k = 0; k < 3; k++) {
+    const el = document.createElement('div');
+    el.style.cssText = `
+      position:fixed;left:${(e.clientX||window.innerWidth/2)+Math.random()*30-15}px;
+      top:${(e.clientY||window.innerHeight/2)+Math.random()*30-15}px;
+      font-size:${12+Math.random()*10}px;
+      pointer-events:none;z-index:9999;
+      animation:sparkle-burst ${0.4+Math.random()*0.3}s ease forwards;
+      color:var(--gold);
+    `;
+    el.textContent = '✦';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  if (!msg) return;
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─── UTIL ─────────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── KEYBOARD ─────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault(); document.getElementById('search').focus();
+  }
+  if (e.key === 'Escape') {
+    closeModal();
+    document.getElementById('search').blur();
+  }
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderBoards();
+renderActivity();
+renderUpcoming();
+renderQuickTasks();
+renderCalendar();
+updateStats();
+buildColorPicker();
+
+// Staggered shooting stars on load
+setTimeout(triggerShootingStar, 800);
+setTimeout(triggerShootingStar, 2200);
+</script>
+</body>
+</html>
