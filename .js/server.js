@@ -1,9 +1,12 @@
 import express from 'express';
 import cors from 'cors';
 import pg from 'pg';
+import dotenv from 'dotenv';
+
+dotenv.config({ path: './server/server.env' });
 
 const app = express();
-const db = new pg.Pool({ connectionString: 'postgresql://localhost/starboard' });
+const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
 app.use(cors());
 app.use(express.json());
